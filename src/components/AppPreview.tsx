@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ChevronDown,
   FolderGit2,
   GitBranch,
   MessageSquare,
@@ -29,7 +28,6 @@ export function AppPreview() {
             <div className="flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-xs text-zinc-200">
               <FolderGit2 className="h-3.5 w-3.5 text-zinc-400" />
               <span className="font-medium">walrus</span>
-              <ChevronDown className="h-3 w-3 text-zinc-500" />
             </div>
             <span className="hidden items-center gap-1.5 rounded-md bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-400 sm:inline-flex">
               <GitBranch className="h-3 w-3" />
@@ -37,15 +35,16 @@ export function AppPreview() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Interactive Chat | Terminal UI Switch */}
             <div
               className="inline-flex items-center rounded-lg border border-white/[0.08] bg-black/40 p-0.5 text-[11px]"
               role="group"
-              aria-label="Preview mode"
+              aria-label="Workspace view"
             >
               <button
                 type="button"
+                aria-pressed={paneView === 'chat'}
                 onClick={() => setPaneView('chat')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
                   paneView === 'chat'
@@ -58,6 +57,7 @@ export function AppPreview() {
               </button>
               <button
                 type="button"
+                aria-pressed={paneView === 'tui'}
                 onClick={() => setPaneView('tui')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
                   paneView === 'tui'
@@ -72,15 +72,17 @@ export function AppPreview() {
 
             <button
               type="button"
+              aria-expanded={showTerminal}
+              aria-controls="preview-terminal-drawer"
               onClick={() => setShowTerminal((v) => !v)}
-              className={`hidden items-center gap-1 rounded-md border px-2 py-1 font-mono text-[11px] transition sm:inline-flex ${
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[11px] transition ${
                 showTerminal
                   ? 'border-white/15 bg-white/[0.07] text-zinc-200'
-                  : 'border-white/[0.07] text-zinc-500 hover:text-zinc-300'
+                  : 'border-white/[0.07] text-zinc-400 hover:text-zinc-300'
               }`}
               title="Toggle embedded terminal preview"
             >
-              ⌘J
+              Terminal
             </button>
           </div>
         </div>
@@ -91,7 +93,7 @@ export function AppPreview() {
           <aside className="hidden flex-col justify-between border-r border-white/[0.08] bg-[#111114] p-3 md:flex">
             <div className="space-y-4">
               <div>
-                <div className="mb-1.5 flex items-center justify-between px-2 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+                <div className="mb-1.5 flex items-center justify-between px-2 text-[10px] font-medium uppercase tracking-wider text-zinc-400">
                   <span>Threads</span>
                   <span className="font-mono">3</span>
                 </div>
@@ -105,17 +107,17 @@ export function AppPreview() {
                     </div>
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
                   </li>
-                  <li className="flex items-center justify-between rounded-lg px-2.5 py-2 text-zinc-400 hover:bg-white/[0.03]">
+                  <li className="flex items-center justify-between rounded-lg px-2.5 py-2 text-zinc-400">
                     <div className="min-w-0">
                       <p className="truncate text-zinc-300">Audit diff staging edge cases</p>
-                      <p className="mt-0.5 font-mono text-[10px] text-zinc-500">Codex · main</p>
+                      <p className="mt-0.5 font-mono text-[10px] text-zinc-400">Codex · main</p>
                     </div>
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
                   </li>
-                  <li className="flex items-center justify-between rounded-lg px-2.5 py-2 text-zinc-400 hover:bg-white/[0.03]">
+                  <li className="flex items-center justify-between rounded-lg px-2.5 py-2 text-zinc-400">
                     <div className="min-w-0">
                       <p className="truncate text-zinc-300">Review Sparkle appcast</p>
-                      <p className="mt-0.5 font-mono text-[10px] text-zinc-500">
+                      <p className="mt-0.5 font-mono text-[10px] text-zinc-400">
                         Antigravity · main
                       </p>
                     </div>
@@ -129,7 +131,7 @@ export function AppPreview() {
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[11px] text-zinc-400">
                   <span>Claude</span>
-                  <span className="font-mono text-zinc-500">34%</span>
+                  <span className="font-mono text-zinc-400">34%</span>
                 </div>
                 <div className="h-1 overflow-hidden rounded-full bg-white/[0.07]">
                   <div className="h-full w-[34%] rounded-full bg-zinc-300" />
@@ -138,7 +140,7 @@ export function AppPreview() {
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[11px] text-zinc-400">
                   <span>Codex</span>
-                  <span className="font-mono text-zinc-500">18%</span>
+                  <span className="font-mono text-zinc-400">18%</span>
                 </div>
                 <div className="h-1 overflow-hidden rounded-full bg-white/[0.07]">
                   <div className="h-full w-[18%] rounded-full bg-zinc-400" />
@@ -148,7 +150,7 @@ export function AppPreview() {
           </aside>
 
           {/* Main Workspace Pane */}
-          <div className="flex flex-col justify-between bg-[#0c0c0f]">
+          <div className="flex min-w-0 flex-col justify-between bg-[#0c0c0f]">
             {paneView === 'chat' ? (
               <div className="space-y-4 p-5 text-left text-sm">
                 {/* User message */}
@@ -170,21 +172,21 @@ export function AppPreview() {
                   </div>
 
                   {/* Tool call pill */}
-                  <div className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 py-1.5 font-mono text-[11px] text-zinc-300">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>Edited Sources/Walrus/SessionSupervisor.swift</span>
-                    <span className="text-emerald-400">+28</span>
-                    <span className="text-rose-400">-6</span>
+                  <div className="inline-flex max-w-full items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 py-1.5 font-mono text-[11px] text-zinc-300">
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <span className="min-w-0 break-all">Edited Sources/Walrus/SessionSupervisor.swift</span>
+                    <span className="shrink-0 text-emerald-400">+28</span>
+                    <span className="shrink-0 text-rose-400">-6</span>
                   </div>
 
                   {/* Inline diff snippet */}
                   <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#08080a] font-mono text-[11.5px] leading-relaxed">
-                    <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-3 py-1.5 text-[11px] text-zinc-500">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-white/[0.06] bg-white/[0.02] px-3 py-1.5 text-[11px] text-zinc-400">
                       <span>SessionSupervisor.swift</span>
                       <span>PR #42 · checks passing</span>
                     </div>
                     <div className="space-y-0.5 p-3 text-zinc-400">
-                      <div className="px-1.5 text-zinc-500">
+                      <div className="px-1.5 text-zinc-400">
                         &nbsp; func reconnectPersistedSessions() async {'{'}
                       </div>
                       <div className="rounded bg-rose-500/10 px-1.5 text-rose-300/90">
@@ -199,19 +201,19 @@ export function AppPreview() {
                       <div className="rounded bg-emerald-500/10 px-1.5 text-emerald-300/90">
                         + &nbsp;&nbsp;{'}'}
                       </div>
-                      <div className="px-1.5 text-zinc-500">&nbsp; {'}'}</div>
+                      <div className="px-1.5 text-zinc-400">&nbsp; {'}'}</div>
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
               <div className="flex-1 bg-[#09090b] p-5 text-left font-mono text-xs leading-relaxed text-zinc-300">
-                <div className="mb-3 flex items-center justify-between border-b border-white/[0.06] pb-2 text-[11px] text-zinc-500">
+                <div className="mb-3 flex items-center justify-between border-b border-white/[0.06] pb-2 text-[11px] text-zinc-400">
                   <span>tmux:walrus · libghostty · claude --resume 8f2a9c</span>
                   <span className="text-emerald-400">attached</span>
                 </div>
-                <p className="text-zinc-500">
-                  ╭─ Claude Code (resumed same conversation via ⇧⌘T) ─────────────────────╮
+                <p className="text-zinc-400">
+                  Claude Code · conversation resumed
                 </p>
                 <p className="mt-2 text-zinc-200">
                   &gt; Keep active agent sessions attached across Sparkle updates...
@@ -220,37 +222,39 @@ export function AppPreview() {
                   ✓ Updated SessionSupervisor.swift and verified 48/48 tests in walrus-tests.
                 </p>
                 <p className="mt-3 text-zinc-400">
-                  Switch back to <span className="text-zinc-200">Chat</span> anytime with{' '}
-                  <span className="rounded border border-white/15 px-1 text-zinc-200">⇧⌘T</span> —
-                  the underlying conversation stays in sync.
+                  In Walrus, press{' '}
+                  <span className="rounded border border-white/15 px-1 text-zinc-200">⇧⌘T</span>{' '}
+                  to switch back to Chat.
                 </p>
-                <p className="mt-4 text-zinc-500">
-                  ❯ <span className="inline-block h-3.5 w-1.5 animate-pulse bg-zinc-200 align-middle" />
+                <p className="mt-4 text-zinc-400">
+                  ❯ <span className="inline-block h-3.5 w-1.5 motion-safe:animate-pulse bg-zinc-200 align-middle" />
                 </p>
               </div>
             )}
 
             {/* Embedded Terminal Drawer (⌘J) */}
-            {showTerminal && (
-              <div className="border-t border-white/[0.08] bg-[#08080a] px-4 py-2.5 text-left font-mono text-[11.5px]">
-                <div className="mb-1 flex items-center justify-between text-[10px] text-zinc-500">
-                  <span>TERMINAL · libghostty (tmux socket: walrus)</span>
-                  <span>⌘J to hide</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-2 text-zinc-300">
-                  <span className="text-zinc-500">~/Projects/walrus</span>
-                  <span className="text-zinc-400">swift run walrus-tests</span>
-                  <span className="text-emerald-400">✓ 48 tests passed in 0.42s</span>
-                </div>
+            <div
+              id="preview-terminal-drawer"
+              hidden={!showTerminal}
+              className="border-t border-white/[0.08] bg-[#08080a] px-4 py-2.5 text-left font-mono text-[11.5px]"
+            >
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 text-[10px] text-zinc-400">
+                <span>TERMINAL · libghostty (tmux socket: walrus)</span>
+                <span>In-app shortcut: ⌘J</span>
               </div>
-            )}
+              <div className="flex flex-wrap items-center gap-x-2 text-zinc-300">
+                <span className="text-zinc-400">~/Projects/walrus</span>
+                <span className="text-zinc-400">swift run walrus-tests</span>
+                <span className="text-emerald-400">✓ 48 tests passed in 0.42s</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <p className="mt-3 text-center text-xs text-zinc-500">
-        Interactive preview — toggle <span className="text-zinc-300">Chat / Terminal UI</span> or{' '}
-        <span className="text-zinc-300">⌘J</span> above.
+      <p className="mt-3 text-center text-xs text-(color:--text-muted)">
+        Switch between Chat and Terminal UI to see the same conversation, tmux session, and git
+        worktree in both views.
       </p>
     </div>
   );

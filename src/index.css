@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
+@theme {
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 :root {
+  --text-muted: #a1a1aa;
   --surface-canvas: #09090b;
   --surface-panel: #111114;
   --surface-elevated: #17171b;
@@ -19,7 +24,12 @@
   code,
   pre,
   kbd {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--font-mono);
+  }
+
+  :is(a, button, [tabindex]):focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
   }
 }
 
@@ -42,4 +52,13 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-bottom-width: 2px;
   border-radius: 0.375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+  }
 }

@@ -26,7 +26,7 @@ export function WalrusLogo({ className = 'h-8 w-8', withSquircle = true }: Walru
       <g
         fill="none"
         stroke="currentColor"
-        strokeWidth="26"
+        strokeWidth="36"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -36,8 +36,8 @@ export function WalrusLogo({ className = 'h-8 w-8', withSquircle = true }: Walru
           d="M 512 232 C 594 232, 634 282, 652 362 L 694 568 C 642 598, 582 612, 512 612 C 442 612, 382 598, 330 568 L 372 362 C 390 282, 430 232, 512 232 Z"
           fill={withSquircle ? '#121212' : '#09090b'}
         />
-        <circle cx="444" cy="382" r="18" fill="currentColor" stroke="none" />
-        <circle cx="580" cy="382" r="18" fill="currentColor" stroke="none" />
+        <circle cx="444" cy="382" r="24" fill="currentColor" stroke="none" />
+        <circle cx="580" cy="382" r="24" fill="currentColor" stroke="none" />
         <path
           d="M 418 556 C 418 656, 436 756, 468 824 C 475 838, 487 835, 485 818 C 476 744, 472 652, 474 558"
           fill={withSquircle ? '#121212' : '#09090b'}
