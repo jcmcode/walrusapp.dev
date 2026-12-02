@@ -1,0 +1,4 @@
+/install.sh https://raw.githubusercontent.com/jcmcode/walrus/main/scripts/install.sh 302
+/download https://github.com/jcmcode/walrus/releases/latest/download/Walrus.dmg 302
+/dmg https://github.com/jcmcode/walrus/releases/latest/download/Walrus.dmg 302
+/github https://github.com/jcmcode/walrus 302
