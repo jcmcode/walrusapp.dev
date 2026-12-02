@@ -6,6 +6,8 @@ export const WALRUS_LINKS = {
   issues: 'https://github.com/jcmcode/walrus/issues',
   dmg: 'https://github.com/jcmcode/walrus/releases/latest/download/Walrus.dmg',
   zip: 'https://github.com/jcmcode/walrus/releases/latest/download/Walrus.zip',
+  installerSource: 'https://github.com/jcmcode/walrus/blob/main/scripts/install.sh',
+  shortcutsDocs: 'https://github.com/jcmcode/walrus#keys',
   installScript: 'https://raw.githubusercontent.com/jcmcode/walrus/main/scripts/install.sh',
   acp: 'https://agentclientprotocol.com',
   sparkle: 'https://sparkle-project.org',
@@ -17,55 +19,77 @@ export const SOURCE_BUILD_COMMAND =
   'git clone https://github.com/jcmcode/walrus.git && cd walrus && scripts/bundle.sh --install';
 
 export interface ReleaseInfo {
-  tag: string;
-  version: string;
-  dmgSizeLabel: string;
+  status: 'loading' | 'loaded' | 'fallback';
+  tag: string | null;
+  versionLabel: string;
+  dmgUrl: string | null;
+  dmgSizeLabel: string | null;
+  zipUrl: string | null;
+  zipSizeLabel: string | null;
   releaseUrl: string;
 }
 
-const FALLBACK_RELEASE: ReleaseInfo = {
-  tag: 'v0.1.44',
-  version: '0.1.44',
-  dmgSizeLabel: '13.0 MB',
+const INITIAL_RELEASE: ReleaseInfo = {
+  status: 'loading',
+  tag: null,
+  versionLabel: 'Latest release',
+  dmgUrl: WALRUS_LINKS.dmg,
+  dmgSizeLabel: null,
+  zipUrl: WALRUS_LINKS.zip,
+  zipSizeLabel: null,
   releaseUrl: `${WALRUS_LINKS.releases}/latest`,
 };
 
-function formatMegabytes(bytes: number): string {
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+interface ReleaseAsset {
+  name: string;
+  browser_download_url?: string;
+  size?: number;
+}
+
+function assetSize(asset?: ReleaseAsset): string | null {
+  return typeof asset?.size === 'number' ? `${(asset.size / 1_000_000).toFixed(1)} MB` : null;
 }
 
 export function useLatestRelease(): ReleaseInfo {
-  const [release, setRelease] = useState<ReleaseInfo>(FALLBACK_RELEASE);
+  const [release, setRelease] = useState<ReleaseInfo>(INITIAL_RELEASE);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch('https://api.github.com/repos/jcmcode/walrus/releases/latest', {
-      headers: { Accept: 'application/vnd.github+json' },
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data || typeof data.tag_name !== 'string') return;
-        const dmgAsset = Array.isArray(data.assets)
-          ? data.assets.find((asset: { name?: string }) => asset.name === 'Walrus.dmg')
-          : null;
-
-        setRelease({
-          tag: data.tag_name,
-          version: data.tag_name.replace(/^v/, ''),
-          dmgSizeLabel:
-            typeof dmgAsset?.size === 'number'
-              ? formatMegabytes(dmgAsset.size)
-              : FALLBACK_RELEASE.dmgSizeLabel,
-          releaseUrl:
-            typeof data.html_url === 'string' ? data.html_url : FALLBACK_RELEASE.releaseUrl,
+    async function loadRelease() {
+      try {
+        const res = await fetch('https://api.github.com/repos/jcmcode/walrus/releases/latest', {
+          headers: { Accept: 'application/vnd.github+json' },
+          signal: controller.signal,
         });
-      })
-      .catch(() => {
-        // Keep fallback values cleanly on offline or rate-limited requests.
-      });
+        if (!res.ok) throw new Error('Release unavailable');
+        const data = await res.json();
+        if (typeof data?.tag_name !== 'string' || !data.tag_name ||
+            typeof data.html_url !== 'string' || !data.html_url) {
+          throw new Error('Incomplete release metadata');
+        }
 
+        const assets: ReleaseAsset[] = Array.isArray(data.assets) ? data.assets : [];
+        const dmg = assets.find((asset) => asset.name === 'Walrus.dmg');
+        const zip = assets.find((asset) => asset.name === 'Walrus.zip');
+        if (!controller.signal.aborted) {
+          setRelease({
+            status: 'loaded',
+            tag: data.tag_name,
+            versionLabel: data.tag_name,
+            dmgUrl: dmg?.browser_download_url || null,
+            dmgSizeLabel: assetSize(dmg),
+            zipUrl: zip?.browser_download_url || null,
+            zipSizeLabel: assetSize(zip),
+            releaseUrl: data.html_url,
+          });
+        }
+      } catch {
+        if (!controller.signal.aborted) setRelease({ ...INITIAL_RELEASE, status: 'fallback' });
+      }
+    }
+
+    void loadRelease();
     return () => controller.abort();
   }, []);
 

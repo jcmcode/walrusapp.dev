@@ -1,253 +1,188 @@
-import { useState } from 'react';
-import { Check, Copy, Download, Terminal, Wrench } from 'lucide-react';
-import {
-  BASE_CURL_COMMAND,
-  SOURCE_BUILD_COMMAND,
-  WALRUS_LINKS,
-  type ReleaseInfo,
-} from '../lib/walrus';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { ArrowUpRight, Check, Copy, Download, Terminal, Wrench } from 'lucide-react';
+import { BASE_CURL_COMMAND, SOURCE_BUILD_COMMAND, WALRUS_LINKS, type ReleaseInfo } from '../lib/walrus';
 
-type InstallTab = 'curl' | 'dmg' | 'source';
-type CurlFlag = 'default' | '--check' | '--skip-deps';
+const TABS = [
+  { id: 'curl', label: 'Terminal', Icon: Terminal },
+  { id: 'dmg', label: 'Disk Image', Icon: Download },
+  { id: 'source', label: 'From Source', Icon: Wrench },
+] as const;
 
-interface InstallCardProps {
-  release: ReleaseInfo;
-}
-
-const FLAG_OPTIONS: { value: CurlFlag; label: string; hint: string }[] = [
+const FLAGS = [
   {
     value: 'default',
     label: 'Full setup',
-    hint: 'Checks requirements, installs missing Homebrew deps, and puts Walrus.app in /Applications.',
+    hint: 'Checks requirements, installs missing Homebrew dependencies, installs /Applications/Walrus.app, links the walrus-subagents skill, and can launch Walrus.',
   },
   {
     value: '--check',
     label: '--check',
-    hint: 'Dry run — previews what your Mac already has and what would be installed.',
+    hint: 'Previews what your Mac already has and what would be installed.',
   },
   {
     value: '--skip-deps',
     label: '--skip-deps',
-    hint: 'Installs or updates /Applications/Walrus.app only without touching system packages.',
+    hint: 'Skip Homebrew package installation — still installs/updates Walrus.app, links the agent skill, and opens Walrus.',
   },
-];
+] as const;
 
-export function InstallCard({ release }: InstallCardProps) {
-  const [tab, setTab] = useState<InstallTab>('curl');
-  const [flag, setFlag] = useState<CurlFlag>('default');
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+const primaryButton = 'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200';
 
-  const curlCommand =
-    flag === 'default' ? BASE_CURL_COMMAND : `${BASE_CURL_COMMAND} -s -- ${flag}`;
+function copyWithSelection(command: string) {
+  const previousFocus = document.activeElement;
+  const textarea = document.createElement('textarea');
+  textarea.value = command;
+  textarea.style.cssText = 'position:fixed;top:0;opacity:0';
+  document.body.appendChild(textarea);
+  try {
+    textarea.select();
+    return document.execCommand('copy');
+  } finally {
+    textarea.remove();
+    if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+  }
+}
 
-  const activeFlagHint = FLAG_OPTIONS.find((item) => item.value === flag)?.hint ?? '';
+function CommandRow({ command }: { command: string }) {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const attempt = useRef(0);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => {
+    attempt.current++;
+    window.clearTimeout(timer.current);
+  }, []);
 
-  async function handleCopy(text: string, key: string) {
+  async function copyCommand() {
+    const current = ++attempt.current;
+    window.clearTimeout(timer.current);
+    let success = true;
     try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      window.setTimeout(() => {
-        setCopiedKey((current) => (current === key ? null : current));
-      }, 2000);
+      await navigator.clipboard.writeText(command);
     } catch {
-      // Fallback for restricted clipboard environments
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      setCopiedKey(key);
-      window.setTimeout(() => {
-        setCopiedKey((current) => (current === key ? null : current));
-      }, 2000);
+      if (current !== attempt.current) return;
+      try {
+        success = copyWithSelection(command);
+      } catch {
+        success = false;
+      }
     }
+    if (current !== attempt.current) return;
+    setStatus(success ? 'copied' : 'failed');
+    if (success) timer.current = window.setTimeout(() => setStatus('idle'), 2000);
   }
 
   return (
-    <div className="surface-card mx-auto w-full max-w-2xl overflow-hidden rounded-2xl shadow-[0_24px_80px_-32px_rgba(0,0,0,0.9)]">
-      {/* Segmented header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-white/[0.02] px-3 py-2.5 sm:px-4">
-        <div
-          role="tablist"
-          aria-label="Installation methods"
-          className="inline-flex items-center gap-1 rounded-lg bg-black/40 p-1 ring-1 ring-white/[0.07]"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'curl'}
-            onClick={() => setTab('curl')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              tab === 'curl'
-                ? 'bg-white text-zinc-950 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            <Terminal className="h-3.5 w-3.5" />
-            Terminal
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'dmg'}
-            onClick={() => setTab('dmg')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              tab === 'dmg'
-                ? 'bg-white text-zinc-950 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            <Download className="h-3.5 w-3.5" />
-            Disk Image
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'source'}
-            onClick={() => setTab('source')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              tab === 'source'
-                ? 'bg-white text-zinc-950 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-200'
-            }`}
-          >
-            <Wrench className="h-3.5 w-3.5" />
-            From Source
-          </button>
+    <div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-baseline gap-2 rounded-xl border border-white/10 bg-[#08080a] px-3.5 py-3">
+          <span aria-hidden="true" className="select-none font-mono text-xs text-zinc-400">$</span>
+          <code className="min-w-0 whitespace-pre-wrap break-all text-[13px] text-zinc-100">{command}</code>
         </div>
+        <button type="button" onClick={copyCommand} className={primaryButton}>
+          {status === 'copied' ? <Check size={14} /> : <Copy size={14} />}
+          {status === 'copied' ? 'Copied' : 'Copy command'}
+        </button>
+      </div>
+      <p role="status" aria-live="polite" className={status === 'failed' ? 'mt-2 text-xs text-amber-200' : 'sr-only'}>
+        {status === 'failed' ? 'Copy failed. Select the command and copy it manually.' : status === 'copied' ? 'Command copied to clipboard.' : ''}
+      </p>
+    </div>
+  );
+}
 
-        <span className="hidden text-xs text-zinc-500 sm:inline">
-          Apple Silicon · macOS 14+
-        </span>
+export function InstallCard({ release }: { release: ReleaseInfo }) {
+  const [tab, setTab] = useState<typeof TABS[number]['id']>('curl');
+  const [flag, setFlag] = useState<typeof FLAGS[number]['value']>('default');
+  const id = useId();
+  const tabButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const curlCommand = flag === 'default' ? BASE_CURL_COMMAND : `${BASE_CURL_COMMAND} -s -- ${flag}`;
+
+  function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight': next = (index + 1) % TABS.length; break;
+      case 'ArrowLeft': next = (index + TABS.length - 1) % TABS.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = TABS.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    setTab(TABS[next].id);
+    tabButtons.current[next]?.focus();
+  }
+
+  return (
+    <div className="surface-card mx-auto w-full max-w-2xl rounded-2xl text-left shadow-[0_24px_80px_-32px_rgba(0,0,0,0.9)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-2xl border-b border-white/[0.08] bg-white/[0.02] px-2 py-2.5 sm:px-4">
+        <div role="tablist" aria-label="Installation methods" className="inline-flex items-center gap-1 rounded-lg bg-black/40 p-1 ring-1 ring-white/[0.07]">
+          {TABS.map(({ id: method, label, Icon }, index) => (
+            <button key={method} type="button" role="tab" id={`${id}-tab-${method}`}
+              aria-selected={tab === method} aria-controls={`${id}-panel-${method}`}
+              tabIndex={tab === method ? 0 : -1}
+              ref={(button) => { tabButtons.current[index] = button; }}
+              onClick={() => setTab(method)} onKeyDown={(event) => navigateTabs(event, index)}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs font-medium transition sm:px-3 ${tab === method ? 'border-white/15 bg-white/[0.12] text-white' : 'border-transparent text-zinc-400 hover:text-zinc-200'}`}>
+              <Icon className="hidden h-3.5 w-3.5 sm:block" />{label}
+            </button>
+          ))}
+        </div>
+        <span className="hidden text-xs text-zinc-400 sm:inline">Apple Silicon · macOS 14+</span>
       </div>
 
-      {/* Body */}
-      <div className="p-4 sm:p-5">
-        {tab === 'curl' && (
-          <div className="space-y-3.5">
-            <div className="group flex items-center gap-2 rounded-xl border border-white/[0.09] bg-[#08080a] px-3.5 py-3">
-              <span className="select-none font-mono text-xs text-zinc-500">$</span>
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-left text-[13px] text-zinc-100">
-                {curlCommand}
-              </code>
-              <button
-                type="button"
-                onClick={() => handleCopy(curlCommand, 'curl')}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.11] active:scale-[0.98]"
-                aria-label="Copy install command"
-              >
-                {copiedKey === 'curl' ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    <span className="text-emerald-300">Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 text-zinc-300" />
-                    <span>Copy</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {FLAG_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setFlag(option.value)}
-                    className={`rounded-md px-2 py-1 font-mono text-[11px] transition ${
-                      flag === option.value
-                        ? 'border border-white/20 bg-white/10 text-zinc-100'
-                        : 'border border-transparent bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200'
-                    }`}
-                  >
+      {TABS.map(({ id: method }) => (
+        <div key={method} id={`${id}-panel-${method}`} role="tabpanel" aria-labelledby={`${id}-tab-${method}`}
+          hidden={tab !== method} tabIndex={0} className="space-y-3.5 rounded-b-2xl p-4 text-xs leading-relaxed text-zinc-400 sm:p-5">
+          {tab === method && method === 'curl' && (
+            <>
+              <CommandRow key={flag} command={curlCommand} />
+              <div role="group" aria-label="Installer flags" className="flex flex-wrap gap-1.5">
+                {FLAGS.map((option) => (
+                  <button key={option.value} type="button" onClick={() => setFlag(option.value)}
+                    aria-pressed={flag === option.value}
+                    className="rounded-md border border-transparent bg-white/[0.03] px-2 py-1 font-mono text-[11px] hover:bg-white/[0.06] aria-pressed:border-white/20 aria-pressed:bg-white/10 aria-pressed:text-zinc-100">
                     {option.label}
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] text-zinc-500">
-                No Gatekeeper prompt · auto-updates via Sparkle
-              </span>
-            </div>
-
-            <p className="text-left text-xs leading-relaxed text-zinc-400">{activeFlagHint}</p>
-          </div>
-        )}
-
-        {tab === 'dmg' && (
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="space-y-1 text-left">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-zinc-100">Walrus.dmg</span>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-zinc-300">
-                  {release.tag}
-                </span>
-                <span className="text-xs text-zinc-500">{release.dmgSizeLabel}</span>
+              <p>{FLAGS.find((option) => option.value === flag)?.hint}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
+                <span>{flag === '--check' ? 'Read-only preview — makes no changes to your Mac' : 'No Gatekeeper prompt · auto-updates via Sparkle'}</span>
+                <a href={WALRUS_LINKS.installerSource} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-zinc-200 hover:underline">
+                  Read installer source <ArrowUpRight size={14} />
+                </a>
               </div>
-              <p className="text-xs leading-relaxed text-zinc-400">
-                Open the disk image and drag Walrus to Applications. Requires{' '}
-                <code className="text-zinc-300">git</code>,{' '}
-                <code className="text-zinc-300">tmux</code>, and{' '}
-                <code className="text-zinc-300">Node.js 22+</code>.
-              </p>
-            </div>
-            <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
-              <a
-                href={WALRUS_LINKS.dmg}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Download .dmg
-              </a>
-              <a
-                href={WALRUS_LINKS.zip}
-                className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
-              >
-                .zip
-              </a>
-            </div>
-          </div>
-        )}
-
-        {tab === 'source' && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 rounded-xl border border-white/[0.09] bg-[#08080a] px-3.5 py-3">
-              <span className="select-none font-mono text-xs text-zinc-500">$</span>
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-left text-[13px] text-zinc-100">
-                {SOURCE_BUILD_COMMAND}
-              </code>
-              <button
-                type="button"
-                onClick={() => handleCopy(SOURCE_BUILD_COMMAND, 'source')}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-zinc-100 transition hover:border-white/20 hover:bg-white/[0.11]"
-                aria-label="Copy source build command"
-              >
-                {copiedKey === 'source' ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    <span className="text-emerald-300">Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 text-zinc-300" />
-                    <span>Copy</span>
-                  </>
-                )}
-              </button>
-            </div>
-            <p className="text-left text-xs leading-relaxed text-zinc-400">
-              Builds a release <code className="text-zinc-300">Walrus.app</code> into{' '}
-              <code className="text-zinc-300">/Applications</code>. Requires Xcode Command Line
-              Tools (no full Xcode install needed).
-            </p>
-          </div>
-        )}
-      </div>
+            </>
+          )}
+          {method === 'dmg' && (
+            <>
+              <p className="font-medium text-zinc-200">{release.versionLabel} · Apple Silicon</p>
+              <p>This beta is unnotarized. If macOS blocks the first launch, choose System Settings › Privacy &amp; Security › Open Anyway once.</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <a href={release.dmgUrl ?? release.releaseUrl} className={primaryButton}>
+                    <Download size={14} /> {release.dmgUrl ? 'Download .dmg' : 'View release on GitHub'}
+                    {release.dmgSizeLabel && ` · ${release.dmgSizeLabel}`}
+                  </a>
+                  <p>{release.dmgUrl ? 'Open the disk image and drag Walrus to Applications.' : 'No disk image in this release.'}</p>
+                </div>
+                <div className="space-y-1.5">
+                  <a href={release.zipUrl ?? release.releaseUrl} className="inline-flex rounded-lg border border-white/15 px-3.5 py-2.5 font-medium text-zinc-200 hover:bg-white/[0.06]">
+                    {release.zipUrl ? 'Download .zip' : 'View release on GitHub'}{release.zipSizeLabel && ` · ${release.zipSizeLabel}`}
+                  </a>
+                  <p>{release.zipUrl ? 'Unzip and move Walrus.app to Applications.' : 'No ZIP archive in this release.'}</p>
+                </div>
+              </div>
+              <p>Requires git, tmux, and Node.js 22+.</p>
+            </>
+          )}
+          {tab === method && method === 'source' && (
+            <>
+              <CommandRow command={SOURCE_BUILD_COMMAND} />
+              <p>Builds and installs /Applications/Walrus.app. Requires Xcode Command Line Tools.</p>
+            </>
+          )}
+        </div>
+      ))}
     </div>
   );
 }
