@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "deploy": "pnpm build && npx wrangler deploy"
+    "deploy": "pnpm build && pnpm exec wrangler deploy"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
@@ -21,6 +21,7 @@
     "@vitejs/plugin-react": "^4.5.0",
     "tailwindcss": "^4.1.7",
     "typescript": "~5.8.3",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "wrangler": "4.169.1"
   }
 }
