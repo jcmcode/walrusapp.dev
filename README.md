@@ -18,13 +18,13 @@ pnpm preview
 
 ## Hosting on Cloudflare
 
-Choose one target for the production domain (`pnpm-workspace.yaml` already configures pnpm 12 build permissions for `esbuild` and `workerd`).
+Choose one target for the production domain (`pnpm-workspace.yaml` allows `esbuild`'s build script and skips `workerd`'s optional postinstall script so `pnpm install --frozen-lockfile` works cleanly in CI).
 
 ### Option 1: Cloudflare Workers (Static Assets)
 
 Connect this repository to a Worker named `walrusapp-dev`. Set the build command to `pnpm build` and the deploy command to `pnpm exec wrangler deploy`. Wrangler reads the assets from `dist/` using `wrangler.jsonc`. Add `walrusapp.dev` as a custom domain under the Worker's **Settings → Domains & Routes**.
 
-To build and deploy from an authenticated local checkout, run `pnpm deploy`.
+To build and deploy from an authenticated local checkout, run `pnpm run deploy`.
 
 ### Option 2: Cloudflare Pages
 

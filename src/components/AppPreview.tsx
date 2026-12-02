@@ -74,15 +74,16 @@ export function AppPreview() {
               type="button"
               aria-expanded={showTerminal}
               aria-controls="preview-terminal-drawer"
+              aria-label="Toggle embedded terminal drawer"
               onClick={() => setShowTerminal((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[11px] transition ${
                 showTerminal
                   ? 'border-white/15 bg-white/[0.07] text-zinc-200'
                   : 'border-white/[0.07] text-zinc-400 hover:text-zinc-300'
               }`}
-              title="Toggle embedded terminal preview"
+              title="Toggle embedded terminal drawer"
             >
-              Terminal
+              Drawer
             </button>
           </div>
         </div>
@@ -90,7 +91,7 @@ export function AppPreview() {
         {/* Window Body */}
         <div className="grid min-h-[380px] grid-cols-1 md:grid-cols-[230px_1fr]">
           {/* Sidebar */}
-          <aside className="hidden flex-col justify-between border-r border-white/[0.08] bg-[#111114] p-3 md:flex">
+          <div className="hidden flex-col justify-between border-r border-white/[0.08] bg-[#111114] p-3 md:flex">
             <div className="space-y-4">
               <div>
                 <div className="mb-1.5 flex items-center justify-between px-2 text-[10px] font-medium uppercase tracking-wider text-zinc-400">
@@ -147,7 +148,7 @@ export function AppPreview() {
                 </div>
               </div>
             </div>
-          </aside>
+          </div>
 
           {/* Main Workspace Pane */}
           <div className="flex min-w-0 flex-col justify-between bg-[#0c0c0f]">
@@ -252,7 +253,7 @@ export function AppPreview() {
         </div>
       </div>
 
-      <p className="mt-3 text-center text-xs text-(color:--text-muted)">
+      <p className="mt-3 text-center text-xs text-zinc-400">
         Switch between Chat and Terminal UI to see the same conversation, tmux session, and git
         worktree in both views.
       </p>

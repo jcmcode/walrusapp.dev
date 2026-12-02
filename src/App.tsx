@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Download,
@@ -29,16 +29,34 @@ const FEATURE_ICONS = {
 
 const INSTALL_STEPS = [
   'Verifies Apple Silicon Mac running macOS 14 or newer',
-  'Installs missing prerequisites via Homebrew (git, tmux, Node.js 22+, optional gh)',
+  'Installs Homebrew (if missing) and any missing prerequisites (git, tmux, Node.js 22+, optional gh)',
   'Optionally offers to install Claude Code or Codex if no agent CLI is found',
   'Downloads Walrus.zip into /Applications/Walrus.app without a Gatekeeper prompt',
-  'Links the walrus-subagents skill and enables automatic Sparkle updates',
+  'Links the walrus-subagents skill; Walrus then keeps itself updated via Sparkle',
 ];
+
+const KEY_LABELS: Record<string, string> = {
+  '⌘': 'Command',
+  '⇧': 'Shift',
+  '⌃': 'Control',
+};
 
 export default function App() {
   const release = useLatestRelease();
   const [menuOpen, setMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [menuOpen]);
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100">
@@ -59,7 +77,7 @@ export default function App() {
             </span>
           </a>
 
-          <nav aria-label="Main navigation" className="flex items-center gap-3 text-xs font-medium text-zinc-300 sm:gap-5"
+          <nav ref={navRef} aria-label="Main navigation" className="flex items-center gap-3 text-xs font-medium text-zinc-300 sm:gap-5"
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
             }}
@@ -99,10 +117,10 @@ export default function App() {
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1 text-xs text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.06]"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span className="font-mono text-zinc-200">{release.versionLabel}</span>
-              <span className="text-zinc-400">·</span>
-              <span className="text-zinc-400">Native macOS · Apple Silicon</span>
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+              <span className="whitespace-nowrap font-mono text-zinc-200">{release.versionLabel}</span>
+              <span className="hidden text-zinc-400 sm:inline">·</span>
+              <span className="hidden text-zinc-400 sm:inline">Native macOS · Apple Silicon</span>
             </a>
           </div>
 
@@ -156,7 +174,7 @@ export default function App() {
         </section>
 
         {/* Workspace Preview */}
-        <section id="workspace" aria-label="Workspace preview" className="scroll-mt-20 pb-8 sm:pb-12 [--color-zinc-500:var(--color-zinc-400)]">
+        <section id="workspace" aria-label="Workspace preview" className="scroll-mt-20 pb-8 sm:pb-12">
           <AppPreview />
         </section>
 
@@ -208,7 +226,7 @@ export default function App() {
         </section>
 
         {/* Features */}
-        <section id="features" className="scroll-mt-24 border-t border-white/[0.07] py-20">
+        <section id="features" className="scroll-mt-20 border-t border-white/[0.07] py-14 sm:py-16">
           <div className="mb-10 max-w-xl">
             <p className="font-mono text-xs uppercase tracking-wider text-zinc-400">Built native</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
@@ -243,7 +261,7 @@ export default function App() {
         </section>
 
         {/* Keyboard shortcuts */}
-        <section id="shortcuts" className="scroll-mt-24 border-t border-white/[0.07] py-20">
+        <section id="shortcuts" className="scroll-mt-20 border-t border-white/[0.07] py-14 sm:py-16">
           <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono text-xs uppercase tracking-wider text-zinc-400">
@@ -273,7 +291,7 @@ export default function App() {
                 <dt className="text-xs text-zinc-300 sm:text-sm">{shortcut.action}</dt>
                 <dd className="flex items-center gap-1">
                   {shortcut.keys.map((key) => (
-                    <kbd key={key} className="kbd-cap">
+                    <kbd key={key} aria-label={KEY_LABELS[key]} className="kbd-cap">
                       {key}
                     </kbd>
                   ))}
