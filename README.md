@@ -5,7 +5,7 @@ Download and landing site for [Walrus](https://github.com/jcmcode/walrus), a nat
 ## Local Development
 
 ```bash
-PNPM_CONFIG_ALLOW_BUILDS='{"esbuild":true,"workerd":false}' pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
@@ -18,7 +18,7 @@ pnpm preview
 
 ## Hosting on Cloudflare
 
-Choose one target for the production domain. For builds using pnpm 12, set the build environment variable `PNPM_CONFIG_ALLOW_BUILDS` to `{"esbuild":true,"workerd":false}`. This lets pnpm install from the lockfile, run esbuild’s setup, and use the packaged workerd binary.
+Choose one target for the production domain (`pnpm-workspace.yaml` already configures pnpm 12 build permissions for `esbuild` and `workerd`).
 
 ### Option 1: Cloudflare Workers (Static Assets)
 
