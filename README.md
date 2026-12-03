@@ -2,6 +2,26 @@
 
 Download and landing site for [Walrus](https://github.com/jcmcode/walrus), a native macOS workspace for CLI coding agents.
 
+## Product screenshots
+
+The homepage film shows one active conversation and threads from five agents in a sample project. It loops through the nine native themes in `src/lib/theme-reel.json`. The film holds each theme for four seconds, then wipes into the next over one second. Visitors can pause playback, step through stills or open the current image at full size. Reduced-motion preferences start the reel on a still.
+
+To refresh the film, capture the same 1040 × 620 point workspace at Retina resolution in each native theme. Keep the project sidebar at 256 points so the phone crop frames its thread list. Replace the 2080 × 1240 lossless WebP files in `src/assets/themes/`, then run the renderer on macOS from the site checkout:
+
+```sh
+swift scripts/render-theme-reel.swift /tmp/new-walrus-reel.mp4
+```
+
+Use a new output filename. Check the loop, then replace `src/assets/walrus-themes.mp4` with the result.
+
+Walrus also has a native snapshot runner for its feature panes. For example, capture the subagent and Git views from the app repository on a Mac with:
+
+```sh
+WALRUS_SNAPSHOT=/tmp/walrus-site-images WALRUS_SNAPSHOT_ONLY=Subagent,Diff WALRUS_SNAPSHOT_THEME=dark swift run Walrus
+```
+
+The feature guide shows `subagents-chat` and `diff` in Walrus, the split Markdown editor in Paper, `browser-pane` in Daylight and `ramble-board` in Abyss. Use sample projects and review captures at full size before adding them to the site.
+
 ## Local Development
 
 ```bash

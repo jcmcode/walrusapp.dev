@@ -1,0 +1,14 @@
+{
+  "secondsPerTheme": 4,
+  "themes": [
+    { "id": "abyss", "name": "Abyss" },
+    { "id": "blueprint", "name": "Blueprint" },
+    { "id": "paper", "name": "Paper" },
+    { "id": "dark", "name": "Walrus" },
+    { "id": "cyber", "name": "Cyber" },
+    { "id": "frost", "name": "Frost" },
+    { "id": "phosphor", "name": "Phosphor" },
+    { "id": "light", "name": "Daylight" },
+    { "id": "glass", "name": "Liquid Glass" }
+  ]
+}

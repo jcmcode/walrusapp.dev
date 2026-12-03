@@ -1,44 +1,47 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Walrus — Native macOS workspace for your coding agents</title>
+    <title>Walrus — All your agents in one place</title>
     <meta
       name="description"
-      content="A lightweight native macOS app for working with Claude Code, Codex, Antigravity, and any ACP coding agent in one place."
+      content="An open-source Mac workspace for coding agents. Run threads in separate Git worktrees, keep Markdown notes and review changes beside the conversation."
     />
     <link rel="canonical" href="https://walrusapp.dev/" />
-    <meta property="og:title" content="Walrus — Native macOS coding agent workspace" />
+    <meta property="og:title" content="Walrus — All your agents in one place" />
     <meta
       property="og:description"
-      content="One native macOS chat for Claude, Codex, Antigravity, and any ACP agent — with embedded libghostty terminals, git worktrees, and inline diffs."
+      content="Bring your coding agents, project chats, terminals and Git changes into one native Mac app."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://walrusapp.dev/" />
     <meta property="og:image" content="https://walrusapp.dev/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Walrus — All your coding agents, one native macOS workspace." />
+    <meta property="og:image:alt" content="Walrus in the Abyss theme, with one active conversation and five coding agents in the project sidebar." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Walrus — Native macOS coding agent workspace" />
-    <meta name="twitter:description" content="All your coding agents, one native macOS workspace." />
+    <meta name="twitter:title" content="Walrus — All your agents in one place" />
+    <meta name="twitter:description" content="An open-source Mac app for your coding agents." />
     <meta name="twitter:image" content="https://walrusapp.dev/og-image.png" />
-    <meta name="twitter:image:alt" content="Walrus — All your coding agents, one native macOS workspace." />
+    <meta name="twitter:image:alt" content="Walrus in the Abyss theme, with one active conversation and five coding agents in the project sidebar." />
     <link rel="icon" type="image/svg+xml" href="/walrus.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
   </head>
-  <body class="bg-[#09090b] text-zinc-100 antialiased selection:bg-white/15 selection:text-white">
+  <body class="antialiased">
     <noscript>
       <main style="max-width: 42rem; margin: 8vh auto; padding: 2rem; background: #111114; color: #fafafa; border-radius: 1rem; font: 1rem/1.6 system-ui, sans-serif">
         <img src="/walrus.svg" alt="" width="64" height="64" />
         <h1 style="font-size: 2.5rem; font-weight: 600">Walrus</h1>
-        <p>All your coding agents, one native macOS workspace.</p>
+        <p>All your agents in one place. Run Claude Code, Codex, Cursor and other ACP agents in one native Mac workspace.</p>
+        <img src="/src/assets/themes/abyss.webp" width="2080" height="1240" style="width: 100%; height: auto" alt="One active chat and threads from five coding agents in the Walrus project sidebar." />
+        <h2>Features</h2>
+        <ul>
+          <li>Run threads in separate Git worktrees.</li>
+          <li>Keep Markdown notes and preview them beside the source.</li>
+          <li>Test a local page in the built-in browser.</li>
+          <li>Switch between chat and the agent’s terminal.</li>
+          <li>Review diffs and stage changes beside the conversation.</li>
+        </ul>
         <p style="margin-top: 2rem">Install from Terminal</p>
         <pre style="padding: 1rem; margin: 0.5rem 0 1.5rem; border-radius: 0.5rem; background: #09090b; white-space: pre-wrap; overflow-wrap: anywhere"><code>curl -fsSL https://raw.githubusercontent.com/jcmcode/walrus/main/scripts/install.sh | bash</code></pre>
         <p><a style="text-decoration: underline" href="https://github.com/jcmcode/walrus/releases/latest/download/Walrus.dmg">Download Walrus.dmg</a></p>

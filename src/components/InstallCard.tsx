@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowUpRight, Check, Copy, Download, Terminal, Wrench } from 'lucide-react';
+import { Check, Copy, Download, Terminal, Wrench } from 'lucide-react';
 import { BASE_CURL_COMMAND, SOURCE_BUILD_COMMAND, WALRUS_LINKS, type ReleaseInfo } from '../lib/walrus';
 
 const TABS = [
@@ -12,17 +12,17 @@ const FLAGS = [
   {
     value: 'default',
     label: 'Full setup',
-    hint: 'Checks requirements, installs missing Homebrew dependencies, installs /Applications/Walrus.app, links the walrus-subagents skill, and can launch Walrus.',
+    hint: 'Install Walrus and any missing prerequisites.',
   },
   {
     value: '--check',
     label: '--check',
-    hint: 'Previews what your Mac already has and what would be installed.',
+    hint: 'Preview what the installer would change.',
   },
   {
     value: '--skip-deps',
     label: '--skip-deps',
-    hint: 'Skip Homebrew package installation — still installs/updates Walrus.app, links the agent skill, and opens Walrus.',
+    hint: 'Install Walrus and skip Homebrew dependencies.',
   },
 ] as const;
 
@@ -112,8 +112,8 @@ export function InstallCard({ release }: { release: ReleaseInfo }) {
   }
 
   return (
-    <div className="surface-card mx-auto w-full max-w-2xl rounded-2xl text-left shadow-[0_24px_80px_-32px_rgba(0,0,0,0.9)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-2xl border-b border-white/[0.08] bg-white/[0.02] px-2 py-2.5 sm:px-4">
+    <div className="surface-card min-w-0 rounded-xl text-left">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-2 py-2.5 sm:px-4">
         <div role="tablist" aria-label="Installation methods" className="inline-flex items-center gap-1 rounded-lg bg-black/40 p-1 ring-1 ring-white/[0.07]">
           {TABS.map(({ id: method, label, Icon }, index) => (
             <button key={method} type="button" role="tab" id={`${id}-tab-${method}`}
@@ -126,7 +126,7 @@ export function InstallCard({ release }: { release: ReleaseInfo }) {
             </button>
           ))}
         </div>
-        <span className="hidden text-xs text-zinc-400 sm:inline">Apple Silicon · macOS 14+</span>
+        <a href={release.releaseUrl} className="px-1 text-xs text-zinc-400 hover:text-white">{release.versionLabel}</a>
       </div>
 
       {TABS.map(({ id: method }) => (
@@ -135,28 +135,28 @@ export function InstallCard({ release }: { release: ReleaseInfo }) {
           {tab === method && method === 'curl' && (
             <>
               <CommandRow key={flag} command={curlCommand} />
-              <div role="group" aria-label="Installer flags" className="flex flex-wrap gap-1.5">
-                {FLAGS.map((option) => (
-                  <button key={option.value} type="button" onClick={() => setFlag(option.value)}
-                    aria-pressed={flag === option.value}
-                    className="rounded-md border border-transparent bg-white/[0.03] px-2 py-1 font-mono text-[11px] hover:bg-white/[0.06] aria-pressed:border-white/20 aria-pressed:bg-white/10 aria-pressed:text-zinc-100">
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-              <p>{FLAGS.find((option) => option.value === flag)?.hint}</p>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
-                <span>{flag === '--check' ? 'Read-only preview — makes no changes to your Mac' : 'No Gatekeeper prompt · auto-updates via Sparkle'}</span>
-                <a href={WALRUS_LINKS.installerSource} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-zinc-200 hover:underline">
-                  Read installer source <ArrowUpRight size={14} />
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <details>
+                  <summary className="cursor-pointer hover:text-white">Installer options</summary>
+                  <div role="group" aria-label="Installer flags" className="mt-2 flex flex-wrap gap-1.5">
+                    {FLAGS.map((option) => (
+                      <button key={option.value} type="button" onClick={() => setFlag(option.value)}
+                        aria-pressed={flag === option.value}
+                        className="rounded-md border border-transparent bg-white/[0.03] px-2 py-1 font-mono text-xs hover:bg-white/[0.06] aria-pressed:border-white/20 aria-pressed:bg-white/10 aria-pressed:text-zinc-100">
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2">{FLAGS.find((option) => option.value === flag)?.hint}</p>
+                </details>
+                <a href={WALRUS_LINKS.installerSource} target="_blank" rel="noreferrer" className="hover:text-white hover:underline">
+                  Read installer source
                 </a>
               </div>
             </>
           )}
-          {method === 'dmg' && (
+          {tab === method && method === 'dmg' && (
             <>
-              <p className="font-medium text-zinc-200">{release.versionLabel} · Apple Silicon</p>
-              <p>This beta is unnotarized. If macOS blocks the first launch, choose System Settings › Privacy &amp; Security › Open Anyway once.</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <a href={release.dmgUrl ?? release.releaseUrl} className={primaryButton}>
@@ -172,7 +172,7 @@ export function InstallCard({ release }: { release: ReleaseInfo }) {
                   <p>{release.zipUrl ? 'Unzip and move Walrus.app to Applications.' : 'No ZIP archive in this release.'}</p>
                 </div>
               </div>
-              <p>Requires git, tmux, and Node.js 22+.</p>
+              <p>Requires git, tmux and Node.js 22+. If macOS blocks this beta, choose System Settings › Privacy &amp; Security › Open Anyway.</p>
             </>
           )}
           {tab === method && method === 'source' && (

@@ -7,10 +7,7 @@ export const WALRUS_LINKS = {
   dmg: 'https://github.com/jcmcode/walrus/releases/latest/download/Walrus.dmg',
   zip: 'https://github.com/jcmcode/walrus/releases/latest/download/Walrus.zip',
   installerSource: 'https://github.com/jcmcode/walrus/blob/main/scripts/install.sh',
-  shortcutsDocs: 'https://github.com/jcmcode/walrus#keys',
   installScript: 'https://raw.githubusercontent.com/jcmcode/walrus/main/scripts/install.sh',
-  acp: 'https://agentclientprotocol.com',
-  sparkle: 'https://sparkle-project.org',
 } as const;
 
 export const BASE_CURL_COMMAND = `curl -fsSL ${WALRUS_LINKS.installScript} | bash`;
@@ -95,73 +92,3 @@ export function useLatestRelease(): ReleaseInfo {
 
   return release;
 }
-
-export interface FeatureItem {
-  id: string;
-  title: string;
-  description: string;
-  detail: string;
-}
-
-export const FEATURES: FeatureItem[] = [
-  {
-    id: 'unified-chat',
-    title: 'One chat for every agent',
-    description:
-      'Claude Code, Codex, Antigravity (agy), and any ACP agent share one clean native chat with streaming markdown, thinking, tool calls, plans, and inline diffs.',
-    detail: 'Model, mode & effort pickers',
-  },
-  {
-    id: 'worktrees',
-    title: 'Projects, splits & worktrees',
-    description:
-      'Add repos, run multiple threads per agent, and spin up fresh git worktrees on demand. Drag sessions to split panes, group threads, and restore layouts automatically.',
-    detail: 'Instant project switching',
-  },
-  {
-    id: 'terminals',
-    title: 'Real terminals underneath',
-    description:
-      'Embedded libghostty terminals backed by a private tmux socket survive app restarts. Flip any thread between Chat and its native TUI on the exact same session.',
-    detail: '⌘J terminal · ⇧⌘T Chat ↔ TUI',
-  },
-  {
-    id: 'diffs',
-    title: 'Diff panel & PR status',
-    description:
-      'Inspect changed files with unified diffs, stage, unstage, or discard hunks beside the conversation, and track live GitHub PR and CI badges via gh.',
-    detail: '⇧⌘D toggle diff',
-  },
-  {
-    id: 'usage',
-    title: 'Usage & native notifications',
-    description:
-      'See Claude and Codex session limits right in the sidebar. Get macOS notifications, dock badges, and a menu bar extra the moment an agent needs your input.',
-    detail: '⌘K command palette',
-  },
-  {
-    id: 'updates',
-    title: 'Quiet auto-updates',
-    description:
-      'Updates automatically from GitHub Releases with Sparkle. A background helper keeps active turns, queued prompts, and subagents alive while Walrus restarts.',
-    detail: 'Zero interrupted turns',
-  },
-];
-
-export interface ShortcutItem {
-  keys: string[];
-  action: string;
-}
-
-export const SHORTCUTS: ShortcutItem[] = [
-  { keys: ['⌘', 'N'], action: 'New thread' },
-  { keys: ['⌘', 'O'], action: 'Add project' },
-  { keys: ['⌘', 'K'], action: 'Command palette' },
-  { keys: ['⌘', 'J'], action: 'Toggle embedded terminal' },
-  { keys: ['⇧', '⌘', 'T'], action: 'Switch between Chat and Terminal UI' },
-  { keys: ['⇧', '⌘', 'D'], action: 'Toggle diff panel' },
-  { keys: ['⌘', '1–9'], action: 'Jump to thread in active project' },
-  { keys: ['⌃', '1–9'], action: 'Switch to project N' },
-  { keys: ['⌘', 'F'], action: 'Filter threads' },
-  { keys: ['⌘', '.'], action: 'Stop active turn' },
-];
