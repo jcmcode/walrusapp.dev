@@ -25,7 +25,7 @@ export default function App() {
             <h1 id="hero-heading">All your agents<br /><em>in one place.</em></h1>
             <p>Work with your coding agents in one native Mac app. Walrus keeps their chats, terminals and changes with the project they belong to.</p>
             <div className="hero-actions">
-              <a className="install-link" href="#install"><Download size={17} />Install for macOS</a>
+              <a className="install-link" href="#install"><Download size={17} />Install beta for macOS</a>
               <a className="docs-link" href={WALRUS_LINKS.repo + '#readme'}><BookOpen size={16} />Read the docs</a>
             </div>
           </div>
